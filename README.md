@@ -1,8 +1,6 @@
-# Go Blue Graph Template
+# Graph RAG - Hack Week Code
 
-This repository is maintained by the GenAI team at ITS (Information and Technology Services), University of Michigan. It provides a streamlined version of the core AI orchestration layer used in platforms like *MiMaizey* and *GoBlue AI*.
-
-The goal of this repository is to enable University of Michigan developers to build and integrate compatible tools with the AI system in a modular and maintainable manner which can then be used in the actual production environment.
+This work is built off of the [Go Blue Graph Template](https://github.com/umich-its-ai/graph-template/)
 
 ## 🧠 Overview
 
@@ -51,6 +49,18 @@ This orchestration layer manages interactions between AI models and university-s
     `uv sync`
 
     **Note**: Ensure that both `pyproject.toml` and `uv.lock` are present in the repository. If `uv.lock` is missing, `uv` will generate one based on `pyproject.toml`.
+
+5. Create a `.env` file and add the following:
+    ```
+    AZURE_OPENAI_API_KEY= ...
+    AZURE_OPENAI_ENDPOINT= ...
+    AZURE_OPENAI_API_VERSION = ...
+    AZURE_OPENAI_ORGANIZATION = ...
+    AZURE_OPENAI_DEPLOYMENT_NAME = "gpt-4.1"
+    AZURE_OPENAI_EMBEDDINGS_NAME = "text-embedding-3-large"
+    ```
+
+6. Initialize graph database via `python src/database/vector_db_init.py` - This just pulls some CS-related blog post data from the web.
 
 5. Run the Frontend [Streamlit](https://streamlit.io)
 
@@ -104,11 +114,3 @@ graph-template
 ```
 
 🧩 We recommend only modifying src/tools/tool_directory/. Altering other parts of the orchestration layer may lead to compatibility issues with production services.
-
-## 🙌 Contributing
-
-University of Michigan developers interested in contributing should contact the GenAI team for access and design guidelines.
-
-## 📬 Support
-
-For questions or assistance with integrating your tool with GoBlue or MiMaizey, please reach out to the GenAI team at ITS.

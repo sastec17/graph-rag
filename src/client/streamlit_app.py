@@ -35,7 +35,7 @@ if "chat_messages" not in st.session_state:
 
 
 # ------------------------App Title and Config Form--------------------------------
-st.title("GoBlue Tool Dev Chat Interface")
+st.title("Stec Hack Week - Graph + RAG Exploration")
 
 st.header("Runtime Configuration Settings")
 
