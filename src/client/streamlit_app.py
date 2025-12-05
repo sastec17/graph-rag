@@ -11,7 +11,7 @@ load_dotenv(override=True)
 # Add the project root to sys.path so imports work
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
-from src.graph.create_graph import create_mimaizey_graph
+from src.graph.create_graph import create_rag_graph
 
 # Set up logging so we can see the logs in the terminal when running the Streamlit app
 logging.basicConfig(
@@ -21,8 +21,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # -----------------------Session State Initialization----------------------------
-if "mimaizey_graph" not in st.session_state:
-    st.session_state.mimaizey_graph = create_mimaizey_graph()
+if "rag_graph" not in st.session_state:
+    st.session_state.rag_graph = create_rag_graph()
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
@@ -76,13 +76,14 @@ if user_message:
         st.markdown(user_message)
 
     try:
-        response, flattened_sources, tool_calls = asyncio.run(
-            st.session_state.mimaizey_graph.invoke(
-                chat_history=st.session_state.chat_history,
-                message=user_message,
-                runtime_config=st.session_state.config,
-            )
-        )  # Async call to the graph
+        result = st.session_state.rag_graph.invoke(
+            {"messages": [{"role": "user", "content": user_message}]},
+            config=st.session_state.config,
+        )
+        # Async call to the graph
+        print("RESULT:", result)
+        response = result["messages"]
+
     except Exception as e:
         error_msg = f"Error invoking agent: {e}"
         st.error(error_msg)
@@ -93,26 +94,29 @@ if user_message:
     else:
         if response:
             agent_reply = response[-1].content
+
             full_reply = agent_reply
+            if "sources" in response[-1].response_metadata:
+                full_reply += st.json(response[-1].response_metadata["sources"])
 
-            if tool_calls:
-                for call in tool_calls:
-                    tool_message = f"\n\n*Tool Call:* **{call.tool_name}**, metadata: {call.metadata}"
-                    full_reply += tool_message
+            # if tool_calls:
+            #     for call in tool_calls:
+            #         tool_message = f"\n\n*Tool Call:* **{call.tool_name}**, metadata: {call.metadata}"
+            #         full_reply += tool_message
 
-            if flattened_sources:
-                for source in flattened_sources:
-                    try:
-                        label = source.label
-                        url = source.url
-                    except Exception as e:
-                        label = str(source)
-                        url = ""
-                        logger.exception(f"Error extracting source label and url: {e}")
-                    source_message = f"\n\n*Tool Source:* **{label}**"
-                    if url:
-                        source_message += f" ([Link]({url}))"
-                    full_reply += source_message
+            # if flattened_sources:
+            #     for source in flattened_sources:
+            #         try:
+            #             label = source.label
+            #             url = source.url
+            #         except Exception as e:
+            #             label = str(source)
+            #             url = ""
+            #             logger.exception(f"Error extracting source label and url: {e}")
+            #         source_message = f"\n\n*Tool Source:* **{label}**"
+            #         if url:
+            #             source_message += f" ([Link]({url}))"
+            #         full_reply += source_message
 
             # Render full assistant reply with tools/sources embedded
             with st.chat_message("assistant"):

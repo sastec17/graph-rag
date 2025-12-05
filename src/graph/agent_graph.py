@@ -173,6 +173,10 @@ class AgentGraph:
             raise ValueError(f"No messages found in input state: {state}")
         return "__end__"
 
+    def add_node(self, node: Any):
+        """Adds a node to the underlying state graph."""
+        self._graph.add_node(node)
+
     def compile(self):
         """Compiles the underlying state graph."""
         self.compiled_graph = self._graph.compile()

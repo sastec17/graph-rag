@@ -109,7 +109,7 @@ graph-template
 │     ├─ schemas.py
 │     └─ tool_directory
 │        ├─ __init__.py
-│        └─ math_tool.py
+│        └─ rag.py
 └─ uv.lock
 ```
 
